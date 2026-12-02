@@ -1,6 +1,5 @@
 # Synthetic dataset generator
 
-import json
 from pathlib import Path
 import numpy as np
 from pyod.utils.data import generate_data
@@ -26,9 +25,6 @@ def generatePool(n, d, p, seed):
     name = f"synthetic_n{n}_d{d}_c{p}_seed{seed}"
     np.savez(data_folder / f"{name}.npz", X=X, y=y)
 
-    meta = {"n": n, "d": d, "contamination": p, "seed": seed,
-            "generator": "pyod.utils.data.generate_data"}
-    (data_folder / f"{name}.json").write_text(json.dumps(meta, indent=2))
     
     
 def loadPool(n, d, p, seed):
@@ -50,20 +46,21 @@ def draw(X, y, n, p, seed):
     return X[idx], y[idx]
 
 
-# Use the functions like this:  ;)
 
-# Create the pool
-# generatePool(100_000, 20, 0.1, 6)
 
-# Load the pool from the data folder
-# X, y = loadPool(100_000, 20, 0.1, 6)
 
-# Draw a smaller subset from the pool
-# X_subset, y_subset = draw(X, y, 10_000, 0.01, 2)
+def generatePools():
+    """Generates the datasets needed for the different scalability experiments"""
+        
+    # Generate the big pool from which to subsample for size and prevalence with 5 different seeds
+    for i in range(5):
+        generatePool(15_000_000, 20, 0.2, i)
+        
+    # Generate the datasets for the dimensionality tests
+    dimensions = [2, 5, 10, 20, 50, 100, 250, 500]
+    for i in dimensions:
+        for j in range(5):
+            generatePool(100_000, i, 0.01, j)
 
-# To check, this prints how many anomalies were included.
-# print(y_subset.sum())
 
-# To check, this prints how many observations were included. 
-# print(len(y_subset))
-
+generatePools()
