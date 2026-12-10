@@ -6,6 +6,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 from sklearn.metrics import average_precision_score
 from sklearn.preprocessing import StandardScaler
+from sklearn.model_selection import train_test_split
 
 
 def scale(X_train, X_test):
@@ -15,11 +16,31 @@ def scale(X_train, X_test):
     return scaler.transform(X_train), scaler.transform(X_test)
 
 
-def load_data(path):
-    data = np.load(path)
-    X_train, X_test = scale(data["X_train"], data["X_test"])
-    return X_train, X_test, data["y_test"]
 
+def load_data(path):
+    with np.load(path) as data:
+        if "X_train" in data.files:
+            X_train = data["X_train"]
+            X_test = data["X_test"]
+            y_test = data["y_test"]
+
+        elif "X" in data.files and "y" in data.files:
+            X_train, X_test, _, y_test = train_test_split(
+                data["X"],
+                data["y"],
+                test_size=0.3,
+                random_state=42,
+                stratify=data["y"]
+            )
+
+        else:
+            raise ValueError(
+                f"Unsupported dataset format in {path}. "
+                f"Found: {data.files}"
+            )
+
+    X_train, X_test = scale(X_train, X_test)
+    return X_train, X_test, y_test
 
 def print_data(path, X_train, X_test, y_test):
     print(f"Data: {path} | train {X_train.shape[0]} x {X_train.shape[1]} | "
