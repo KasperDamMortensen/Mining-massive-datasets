@@ -184,14 +184,7 @@ def prepare_split(X_pool, y_pool, n, rate, seed, pool_rate, test_max):
     train_pos, test_pos = train_test_split(
         np.arange(n), test_size=0.3, stratify=labels, random_state=seed
     )
-    """
-    if len(test_pos) > test_max:
-        keep, _ = train_test_split(
-            np.arange(len(test_pos)), train_size=test_max,
-            stratify=labels[test_pos], random_state=seed,
-        )
-        test_pos = test_pos[keep]
-        """
+  
 
     X_train = np.asarray(X_pool[idx[train_pos]])
     X_test = np.asarray(X_pool[idx[test_pos]])
