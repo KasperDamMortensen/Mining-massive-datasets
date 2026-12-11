@@ -83,13 +83,29 @@ def row_key(row):
 
 def load_completed(path):
     completed = set()
+
     if path.exists() and path.stat().st_size:
         with path.open(newline="", encoding="utf-8") as f:
             for row in csv.DictReader(f):
-                if row.get("study") in {"size", "dimensionality", "prevalence"} and row.get("status") == "ok":
-                    completed.add(row_key(row))
-    return completed
+                if (
+                    row.get("study") not in {"size", "dimensionality", "prevalence"}
+                    or row.get("status") != "ok"
+                ):
+                    continue
 
+                try:
+                    n_total = int(float(row["n_total"]))
+                    test_rows = int(float(row["test_rows"]))
+                except (ValueError, KeyError):
+                    continue
+
+                expected_test_rows = int(np.ceil(0.3 * n_total))
+
+                # Only consider results with the complete test split finished.
+                if test_rows == expected_test_rows:
+                    completed.add(row_key(row))
+
+    return completed
 
 def output_row(row, header):
     """Adapt rows if the existing results.csv uses the merged schema."""
@@ -168,12 +184,14 @@ def prepare_split(X_pool, y_pool, n, rate, seed, pool_rate, test_max):
     train_pos, test_pos = train_test_split(
         np.arange(n), test_size=0.3, stratify=labels, random_state=seed
     )
+    """
     if len(test_pos) > test_max:
         keep, _ = train_test_split(
             np.arange(len(test_pos)), train_size=test_max,
             stratify=labels[test_pos], random_state=seed,
         )
         test_pos = test_pos[keep]
+        """
 
     X_train = np.asarray(X_pool[idx[train_pos]])
     X_test = np.asarray(X_pool[idx[test_pos]])
