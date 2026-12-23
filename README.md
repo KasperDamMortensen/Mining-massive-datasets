@@ -1,4 +1,4 @@
-#Mining Massive Data Sets: Anomaly Detection
+# Mining Massive Data Sets: Anomaly Detection
 
 What the project does
 
